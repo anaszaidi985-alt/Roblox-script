@@ -1,0 +1,70 @@
+-- LocalScript inside StarterPlayerScripts
+local Players = game:GetService("Players")
+local localPlayer = Players.LocalPlayer
+
+local correctKey = "2011" -- 🔑 The key
+
+-- Function to create a box ESP around the character
+local function createBoxESP(character)
+    if not character:FindFirstChild("HumanoidRootPart") then return end
+    if character:FindFirstChild("BoxESP") then return end
+
+    local hrp = character:FindFirstChild("HumanoidRootPart")
+
+    local box = Instance.new("BoxHandleAdornment")
+    box.Name = "BoxESP"
+    box.Size = Vector3.new(4, 6, 2) -- Approximate size of a character
+    box.Color3 = Color3.new(1, 0, 0) -- Red color
+    box.Transparency = 0 -- Fully visible
+    box.AlwaysOnTop = true -- Visible through walls
+    box.ZIndex = 0
+    box.Adornee = hrp
+    box.Parent = character
+end
+
+-- Function to enable ESP
+local function enableESP()
+    -- Apply ESP when a new player spawns
+    Players.PlayerAdded:Connect(function(player)
+        player.CharacterAdded:Connect(function(char)
+            task.wait(1) -- Wait for character to load
+            createBoxESP(char)
+        end)
+    end)
+
+    -- Apply ESP to already existing players
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= localPlayer and player.Character then
+            createBoxESP(player.Character)
+        end
+    end
+end
+
+-- GUI for entering the key
+local screenGui = Instance.new("ScreenGui", localPlayer.PlayerGui)
+local frame = Instance.new("Frame", screenGui)
+frame.Size = UDim2.new(0, 200, 0, 100)
+frame.Position = UDim2.new(0.5, -100, 0.5, -50)
+frame.BackgroundColor3 = Color3.new(0.2, 0.2, 0.2)
+
+local textBox = Instance.new("TextBox", frame)
+textBox.Size = UDim2.new(1, -20, 0, 40)
+textBox.Position = UDim2.new(0, 10, 0, 10)
+textBox.PlaceholderText = "Enter Key..."
+textBox.Text = ""
+textBox.TextScaled = true
+
+local button = Instance.new("TextButton", frame)
+button.Size = UDim2.new(1, -20, 0, 30)
+button.Position = UDim2.new(0, 10, 0, 60)
+button.Text = "Submit"
+
+-- Check key
+button.MouseButton1Click:Connect(function()
+    if textBox.Text == correctKey then
+        frame:Destroy() -- Remove key UI
+        enableESP() -- Enable ESP
+    else
+        button.Text = "Wrong Key!"
+    end
+end)
